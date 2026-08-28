@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>บริการของเรา</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, "Noto Sans Thai", sans-serif;
+            background: #ffffff;
+            color: #333;
+        }
+
+        /* Header */
+        header {
+            height: 58px;
+            background: #9295d9;
+            display: flex;
+            align-items: center;
+            padding: 0 18px;
+        }
+
+        header h1 {
+            font-size: 18px;
+            font-weight: 400;
+            color: #222;
+        }
+
+        /* ส่วนหัวของหน้า */
+        .hero {
+            text-align: center;
+            padding: 55px 20px 30px;
+        }
+
+        .hero h2 {
+            font-size: 30px;
+            color: #5557a8;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: #777;
+            line-height: 1.8;
+        }
+
+        /* กล่องบริการ */
+        .services {
+            max-width: 1000px;
+            margin: 30px auto 60px;
+            padding: 0 20px;
+
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .service-card {
+            background: #f7f7ff;
+            border-radius: 14px;
+            padding: 30px 25px;
+            text-align: center;
+
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+
+            transition: 0.3s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        /* ไอคอน */
+        .icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 18px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #9295d9;
+            color: white;
+
+            border-radius: 50%;
+            font-size: 28px;
+        }
+
+        .service-card h3 {
+            color: #5557a8;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .service-card p {
+            color: #777;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* ปุ่ม */
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 22px;
+
+            background: #9295d9;
+            color: white;
+
+            text-decoration: none;
+            border-radius: 6px;
+
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #7477c5;
+        }
+
+        /* Footer */
+        footer {
+            background: #f0f0fa;
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .services {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .services {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h2 {
+                font-size: 25px;
+            }
+
+            .hero p {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>บริการของเรา</h1>
+    </header>
+
+
+    <!-- ส่วนแนะนำ -->
+    <section class="hero">
+        <h2>บริการของเรา</h2>
+
+        <p>
+            เรามุ่งมั่นให้บริการที่มีคุณภาพ
+            พร้อมดูแลและตอบสนองความต้องการของลูกค้า
+            เพื่อให้ได้รับประสบการณ์ที่ดีที่สุด
+        </p>
+    </section>
+
+
+    <!-- รายการบริการ -->
+    <section class="services">
+
+        <!-- บริการที่ 1 -->
+        <div class="service-card">
+
+            <div class="icon">💻</div>
+
+            <h3>ออกแบบเว็บไซต์</h3>
+
+            <p>
+                ให้บริการออกแบบเว็บไซต์ที่สวยงาม
+                ทันสมัย ใช้งานง่าย และรองรับ
+                การแสดงผลบนโทรศัพท์มือถือ
+            </p>
+
+            <a href="#" class="btn">
+                รายละเอียด
+            </a>
+
+        </div>
+
+
+        <!-- บริการที่ 2 -->
+        <div class="service-card">
+
+            <div class="icon">🎨</div>
+
+            <h3>ออกแบบกราฟิก</h3>
+
+            <p>
+                ออกแบบสื่อประชาสัมพันธ์
+                โลโก้ แบนเนอร์ และกราฟิกต่าง ๆ
+                ให้เหมาะกับธุรกิจของคุณ
+            </p>
+
+            <a href="#" class="btn">
+                รายละเอียด
+            </a>
+
+        </div>
+
+
+        <!-- บริการที่ 3 -->
+        <div class="service-card">
+
+            <div class="icon">📱</div>
+
+            <h3>พัฒนาแอปพลิเคชัน</h3>
+
+            <p>
+                พัฒนาแอปพลิเคชันที่ตอบโจทย์
+                การใช้งานของธุรกิจ พร้อมออกแบบ
+                ให้ใช้งานง่ายและรวดเร็ว
+            </p>
+
+            <a href="#" class="btn">
+                รายละเอียด
+            </a>
+
+        </div>
+
+
+        <!-- บริการที่ 4 -->
+        <div class="service-card">
+
+            <div class="icon">⚙️</div>
+
+            <h3>พัฒนาระบบ</h3>
+
+            <p>
+                พัฒนาระบบสำหรับองค์กร
+                เพื่อช่วยเพิ่มประสิทธิภาพ
+                และลดขั้นตอนในการทำงาน
+            </p>
+
+            <a href="#" class="btn">
+                รายละเอียด
+            </a>
+
+        </div>
+
+
+        <!-- บริการที่ 5 -->
+        <div class="service-card">
+
+            <div class="icon">🔧</div>
+
+            <h3>ดูแลระบบ</h3>
+
+            <p>
+                ให้คำปรึกษาและดูแลระบบ
+                เพื่อให้เว็บไซต์และระบบของคุณ
+                สามารถทำงานได้อย่างต่อเนื่อง
+            </p>
+
+            <a href="#" class="btn">
+                รายละเอียด
+            </a>
+
+        </div>
+
+
+        <!-- บริการที่ 6 -->
+        <div class="service-card">
+
+            <div class="icon">💡</div>
+
+            <h3>ให้คำปรึกษา</h3>
+
+            <p>
+                ให้คำแนะนำด้านเทคโนโลยี
+                และแนวทางการพัฒนาธุรกิจ
+                ให้เหมาะสมกับความต้องการ
+            </p>
+
+            <a href="#" class="btn">
+                รายละเอียด
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer>
+        © 2026 บริการของเรา | All Rights Reserved
+    </footer>
+
+</body>
+</html>

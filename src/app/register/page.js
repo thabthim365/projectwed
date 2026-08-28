@@ -1,275 +1,172 @@
 "use client";
 
-import { useState } from "react";
-import swal from "sweetalert2";
+import React, { useState } from "react";
+import Swal from "sweetalert2";
 
-export default function Home() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
+export default function FormRegister() {
+  const [form, setForm] = useState({
+    txt_firstname: "",
+    txt_lastname: "",
+    txt_username: "",
+    txt_password: "",
   });
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // ตรวจสอบรหัสผ่าน
-    if (formData.password !== formData.confirmPassword) {
-      await swal.fire({
-        icon: "warning",
-        title: "รหัสผ่านไม่ตรงกัน",
-        text: "กรุณาตรวจสอบรหัสผ่านและยืนยันรหัสผ่านอีกครั้ง",
-        confirmButtonText: "ตกลง",
-        confirmButtonColor: "#c23687",
-      });
-
-      return;
-    }
-
-    // แสดงข้อมูลใน Console
-    console.log("Form Data:", formData);
-
     try {
-      // แสดง Loading
-      swal.fire({
-        title: "กำลังสมัครสมาชิก...",
-        text: "กรุณารอสักครู่",
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        didOpen: () => {
-          swal.showLoading();
+      // ยิง request แบบ POST ไปยัง API เพื่อสร้างข้อมูล user ใหม่
+      const response = await fetch("https://api.itdev.cmtc.ac.th/users", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
+        body: JSON.stringify({
+          firstname: form.txt_firstname,
+          lastname: form.txt_lastname,
+          username: form.txt_username,
+          password: form.txt_password,
+        }),
       });
 
-      // ส่งข้อมูลไป MockAPI
-      const res = await fetch(
-        "https://6a7e72a83183f5fd884a1877.mockapi.io/api/oil",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name: formData.name,
-            email: formData.email,
-            password: formData.password,
-          }),
-        }
-      );
+      const result = await response.json();
 
-      // แปลง response เป็น JSON
-      const result = await res.json();
-
-      console.log("API Response:", result);
-
-      // ปิด Loading
-      swal.close();
-
-      // สมัครสำเร็จ
-      if (res.ok) {
-        await swal.fire({
+      if (response.ok) {
+        // กรณีบันทึกข้อมูลสำเร็จ
+        await Swal.fire({
           icon: "success",
-          title: "สมัครสมาชิกสำเร็จ!",
-          text: `บันทึกข้อมูลเรียบร้อยแล้ว (status: ${res.status})`,
+          title: `บันทึกสำเร็จ (status: ${response.status})`,
+          text: "เพิ่มข้อมูลผู้ใช้เรียบร้อยแล้ว",
           confirmButtonText: "ตกลง",
-          confirmButtonColor: "#c23687",
+          confirmButtonColor: "#ec4899",
         });
 
-        // ล้างข้อมูลในฟอร์ม
-        setFormData({
-          name: "",
-          email: "",
-          password: "",
-          confirmPassword: "",
+        // ล้างค่าฟอร์มหลังจากส่งข้อมูลสำเร็จ
+        setForm({
+          txt_firstname: "",
+          txt_lastname: "",
+          txt_username: "",
+          txt_password: "",
         });
-      }
-
-      // Bad Request
-      else if (res.status === 400) {
-        await swal.fire({
+      } else if (response.status === 400) {
+        await Swal.fire({
           icon: "warning",
-          title: `ข้อมูลไม่ถูกต้อง`,
-          text:
-            result.message ||
-            "กรุณาตรวจสอบข้อมูลที่กรอก แล้วลองใหม่อีกครั้ง",
+          title: `ข้อมูลไม่ถูกต้อง (status: ${response.status})`,
+          text: result.message || "เกิดข้อผิดพลาด",
           confirmButtonText: "ตกลง",
-          confirmButtonColor: "#bb287e",
+          confirmButtonColor: "#fecc00",
         });
-      }
-
-      // Server Error
-      else if (res.status === 500) {
-        await swal.fire({
+      } else if (response.status >= 500) {
+        await Swal.fire({
           icon: "error",
-          title: "เซิร์ฟเวอร์มีปัญหา",
-          text:
-            result.message ||
-            "เกิดข้อผิดพลาดที่เซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง",
+          title: `เกิดข้อผิดพลาดที่เซิร์ฟเวอร์ (status: ${response.status})`,
+          text: result.message || "เกิดข้อผิดพลาด",
           confirmButtonText: "ตกลง",
-          confirmButtonColor: "#f15b9a",
+          confirmButtonColor: "#fe0505",
         });
-      }
-
-      // Status อื่น ๆ
-      else {
-        await swal.fire({
+      } else {
+        await Swal.fire({
           icon: "error",
-          title: "เกิดข้อผิดพลาด",
-          text: `ไม่สามารถบันทึกข้อมูลได้ (status: ${res.status})`,
+          title: `เกิดข้อผิดพลาด (status: ${response.status})`,
+          text: result.message || "ไม่สามารถดำเนินการได้",
           confirmButtonText: "ตกลง",
-          confirmButtonColor: "#f15b9a",
+          confirmButtonColor: "#fe0505",
         });
       }
     } catch (error) {
-      console.error("Fetch Error:", error);
-
-      // ปิด Loading
-      swal.close();
-
-      // กรณีเชื่อมต่อ API ไม่ได้
-      await swal.fire({
-        icon: "error",
-        title: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้",
+      await Swal.fire({
+        icon: "warning",
+        title: "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้",
         text: "กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต แล้วลองใหม่อีกครั้ง",
         confirmButtonText: "ตกลง",
-        confirmButtonColor: "#f159a0",
+        confirmButtonColor: "#fc006dcc",
       });
     }
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-pink-200 via-sky-100 to-blue-200 px-4 py-12 font-sans sm:px-6 lg:px-8">
-      <main className="w-full max-w-md rounded-3xl border border-white/70 bg-white/90 p-8 shadow-2xl backdrop-blur-sm">
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-sky-500 text-2xl text-white shadow-lg">
-            
-          </div>
-
-          <h1 className="text-3xl font-bold tracking-tight text-pink-600">
-            สมัครสมาชิก         </h1>
-
-          <p className="mt-2 text-sm text-slate-600">
-            กรอกข้อมูลด้านล่างเพื่อสร้างบัญชีใหม่ของคุณ
-          </p>
+    <div className="max-w-xl mx-auto p-6 min-h-screen flex items-center justify-center">
+      <div className="w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl border border-pink-100 overflow-hidden">
+        {/* Header - พื้นหลังไล่เฉดสีฟ้าไปชมพู */}
+        <div className="bg-gradient-to-r from-sky-400 to-pink-400 px-6 py-5 text-center">
+          <h1 className="text-2xl font-bold text-white drop-shadow-sm">
+            ฟอร์มสมัครสมาชิก
+          </h1>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-          {/* ชื่อ-นามสกุล */}
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label
-              htmlFor="name"
-              className="mb-1.5 block text-sm font-semibold text-slate-700"
-            >
-              ชื่อ-นามสกุล
+            <label className="block text-sky-900 font-medium mb-1">
+              ชื่อ <span className="text-pink-500 font-normal">{form.txt_firstname}</span>
             </label>
-
             <input
               type="text"
-              id="name"
-              name="name"
-              required
-              value={formData.name}
+              name="txt_firstname"
+              value={form.txt_firstname}
               onChange={handleChange}
-              className="block w-full rounded-xl border border-pink-200 bg-pink-50/60 px-4 py-3 text-slate-900 placeholder-slate-400 transition focus:border-pink-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-200"
-              placeholder="สมชาย ใจดี"
+              className="w-full border border-sky-200 rounded-lg px-4 py-2.5 text-gray-700 bg-sky-50/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-400 transition"
+              placeholder="กรอกชื่อของคุณ"
             />
           </div>
 
-          {/* อีเมล */}
           <div>
-            <label
-              htmlFor="email"
-              className="mb-1.5 block text-sm font-semibold text-slate-700"
-            >
-              อีเมล
+            <label className="block text-sky-900 font-medium mb-1">
+              นามสกุล <span className="text-pink-500 font-normal">{form.txt_lastname}</span>
             </label>
-
             <input
-              type="email"
-              id="email"
-              name="email"
-              required
-              value={formData.email}
+              type="text"
+              name="txt_lastname"
+              value={form.txt_lastname}
               onChange={handleChange}
-              className="block w-full rounded-xl border border-sky-200 bg-sky-50/60 px-4 py-3 text-slate-900 placeholder-slate-400 transition focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-200"
-              placeholder="somchai@example.com"
+              className="w-full border border-sky-200 rounded-lg px-4 py-2.5 text-gray-700 bg-sky-50/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-400 transition"
+              placeholder="กรอกนามสกุลของคุณ"
             />
           </div>
 
-          {/* รหัสผ่าน */}
           <div>
-            <label
-              htmlFor="password"
-              className="mb-1.5 block text-sm font-semibold text-slate-700"
-            >
-              รหัสผ่าน
+            <label className="block text-sky-900 font-medium mb-1">
+              ชื่อผู้ใช้ <span className="text-pink-500 font-normal">{form.txt_username}</span>
             </label>
-
             <input
-              type="password"
-              id="password"
-              name="password"
-              required
-              value={formData.password}
+              type="text"
+              name="txt_username"
+              value={form.txt_username}
               onChange={handleChange}
-              className="block w-full rounded-xl border border-pink-200 bg-pink-50/60 px-4 py-3 text-slate-900 placeholder-slate-400 transition focus:border-pink-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-200"
-              placeholder="••••••••"
+              className="w-full border border-sky-200 rounded-lg px-4 py-2.5 text-gray-700 bg-sky-50/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-400 transition"
+              placeholder="ตั้งชื่อผู้ใช้"
             />
           </div>
 
-          {/* ยืนยันรหัสผ่าน */}
           <div>
-            <label
-              htmlFor="confirmPassword"
-              className="mb-1.5 block text-sm font-semibold text-slate-700"
-            >
-              ยืนยันรหัสผ่าน
+            <label className="block text-sky-900 font-medium mb-1">
+              รหัสผ่าน <span className="text-pink-500 font-normal">{form.txt_password}</span>
             </label>
-
             <input
               type="password"
-              id="confirmPassword"
-              name="confirmPassword"
-              required
-              value={formData.confirmPassword}
+              name="txt_password"
+              value={form.txt_password}
               onChange={handleChange}
-              className="block w-full rounded-xl border border-sky-200 bg-sky-50/60 px-4 py-3 text-slate-900 placeholder-slate-400 transition focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-200"
-              placeholder="••••••••"
+              className="w-full border border-sky-200 rounded-lg px-4 py-2.5 text-gray-700 bg-sky-50/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-400 transition"
+              placeholder="ตั้งรหัสผ่าน"
             />
           </div>
 
-          {/* ปุ่ม Submit */}
+          {/* ปุ่มกด - ไล่สีชมพูไปฟ้า พร้อม เอฟเฟกต์ Hover */}
           <button
             type="submit"
-            className="mt-3 flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-pink-500 to-sky-500 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-pink-200 transition-all hover:-translate-y-0.5 hover:from-pink-600 hover:to-sky-600 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-pink-400 focus:ring-offset-2"
+            className="w-full py-3 mt-2 bg-gradient-to-r from-pink-500 to-sky-400 hover:from-pink-600 hover:to-sky-500 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transform active:scale-[0.98] transition-all duration-200"
           >
-            สร้างบัญชี
+            บันทึกข้อมูล
           </button>
         </form>
-
-        {/* Login */}
-        <p className="mt-6 text-center text-sm text-slate-600">
-          มีบัญชีอยู่แล้ว?{" "}
-          <a
-            href="/login"
-            className="font-semibold text-pink-500 underline underline-offset-4 transition hover:text-sky-600"
-          >
-            เข้าสู่ระบบ
-          </a>
-        </p>
-      </main>
+      </div>
     </div>
   );
 }
